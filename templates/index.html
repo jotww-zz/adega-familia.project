@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adega Família</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <img src="{{ url_for('static', filename='logo.jpeg') }}"
+             alt="Logo Adega Família"
+             class="logo">
+        <div class="header-text">
+            <h1>Adega Família</h1>
+            <p>Bebidas geladas, vinhos e combos para todos os momentos</p>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="produtos-section">
+
+        <nav class="filtros">
+            {% for cat in ["Todas", "Cervejas", "Vinhos", "Drinks", "Sem Álcool"] %}
+                <a href="/?categoria={{ cat }}"
+                   data-categoria="{{ cat }}"
+                   class="{{ 'ativo' if categoria_ativa == cat else '' }}">
+                    {{ cat }}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="grid-produtos">
+            {% for p in produtos %}
+            <article class="card" data-categoria="{{ p.categoria }}">
+                <div class="card-info">
+                    <span class="categoria">{{ p.categoria }}</span>
+                    <h3>{{ p.nome }}</h3>
+                    <p>{{ p.descricao }}</p>
+                </div>
+
+                <div class="preco-acao">
+                    <span class="preco">
+                        R$ {{ "%.2f"|format(p.preco)|replace(".", ",") }}
+                    </span>
+                    <button type="button"
+                        onclick='adicionarItem({{ p.id }}, {{ p.nome|tojson }}, {{ p.preco }})'>
+                        Adicionar
+                    </button>
+                </div>
+            </article>
+            {% else %}
+            <p class="vazio">Nenhum produto encontrado nesta categoria.</p>
+            {% endfor %}
+        </div>
+
+    </section>
+
+    <aside class="carrinho-box">
+        <h2>Seu Pedido</h2>
+
+        <div id="lista-carrinho">
+            <p class="carrinho-vazio">Nenhum item adicionado ainda.</p>
+        </div>
+
+        <div class="total-linha">
+            <span>Total</span>
+            <span id="total-carrinho">R$ 0,00</span>
+        </div>
+
+        <form id="form-pedido">
+            <div class="campo">
+                <label for="cliente">Seu nome</label>
+                <input type="text" id="cliente" required
+                       placeholder="Seu nome completo">
+            </div>
+
+            <div class="campo">
+                <label for="endereco">Endereço de entrega</label>
+                <input type="text" id="endereco" required
+                       placeholder="Rua, número, bairro">
+            </div>
+
+            <div class="campo campo-idade">
+                <label>
+                    <input type="checkbox" id="maior-idade" required>
+                    Declaro que tenho 18 anos ou mais
+                </label>
+            </div>
+
+            <button type="submit" class="btn-enviar">
+                Finalizar Pedido
+            </button>
+        </form>
+
+        <div id="aviso" class="aviso"></div>
+    </aside>
+
+</main>
+
+<footer>
+    <p>© 2026 Adega Família — Todos os direitos reservados</p>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
